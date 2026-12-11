@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ job.id }} · Clip App</title>
+  {% if refresh %}<meta http-equiv="refresh" content="4">{% endif %}
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <a class="back" href="/">← Clip App</a>
+      <h1>{{ job.source_name or job.source_ref or job.id }}</h1>
+      <p class="sub">
+        {% if job.status == 'running' or job.status == 'queued' %}
+          Working: {{ job.stage }} · {{ job.progress }}%
+        {% elif job.status == 'done' %}
+          Done · {{ clips|length }} clip{% if clips|length != 1 %}s{% endif %}{% if job.language %} · {{ job.language }}{% endif %}
+        {% else %}
+          Failed
+        {% endif %}
+      </p>
+    </header>
+
+    {% if job.status in ['running', 'queued'] %}
+    <div class="progress"><div style="width: {{ job.progress }}%"></div></div>
+    <p class="note">This page refreshes itself. A 10 minute video takes a few minutes on a CPU.</p>
+    {% endif %}
+
+    {% if job.error %}<p class="alert">{{ job.error }}</p>{% endif %}
+
+    {% if clips %}
+    <section class="clips">
+      {% for clip in clips %}
+      <article class="clip">
+        <video src="/clips/{{ clip.id }}.mp4"
+               {% if clip.poster_path %}poster="/clips/{{ clip.id }}.jpg"{% endif %}
+               controls playsinline preload="metadata"></video>
+        <div class="clip-meta">
+          <h2>{{ clip.title }}</h2>
+          <p class="note">
+            {{ '%.0f'|format(clip.end_s - clip.start_s) }}s ·
+            {{ '%.0f'|format(clip.start_s) }}s in the source ·
+            {{ (clip.bytes / 1048576)|round(1) }} MB
+          </p>
+          <a class="primary" href="/clips/{{ clip.id }}.mp4" download>Download</a>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>

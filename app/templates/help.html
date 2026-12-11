@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clip App · help</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <a class="back" href="/">← Clip App</a>
+      <h1>How this works</h1>
+    </header>
+
+    <section class="card">
+      <h2>What it does</h2>
+      <ol>
+        <li>Upload a long video, or paste a link.</li>
+        <li>It writes out the speech word by word, with timings.</li>
+        <li>It scores every stretch of {{ min_seconds }} to {{ max_seconds }} seconds and keeps the strongest ones.</li>
+        <li>Each moment is cut, reframed to 1080x1920, captioned word by word, and made downloadable.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Limits</h2>
+      <ul>
+        <li>Up to {{ max_clips }} clips per video.</li>
+        <li>Speech is required. A video with no talking has nothing to caption.</li>
+        <li>Link downloads need yt-dlp, and YouTube usually blocks downloads from servers. Upload the file when a link fails.</li>
+      </ul>
+    </section>
+
+    <section class="card muted">
+      <h2>Copyright and YouTube</h2>
+      <p>Clip only your own videos, or ones you have permission to reuse. Downloading other people's YouTube videos breaks YouTube's terms and copyright law. This app does not check rights for you.</p>
+      <p>If a download fails, that is usually YouTube refusing the request, not a bug.</p>
+    </section>
+  </main>
+</body>
+</html>

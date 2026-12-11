@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/
+*.mp4
+*.wav
+*.ass
+*.srt
+*.json.tmp
+.env
+.DS_Store

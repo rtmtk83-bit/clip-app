@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Clip App</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <h1>Clip App</h1>
+      <p class="sub">Long video in, vertical clips out, captions burned in.</p>
+    </header>
+
+    {% if error %}<p class="alert">{{ error }}</p>{% endif %}
+
+    <form class="card" method="post" action="/jobs" enctype="multipart/form-data">
+      <label class="field">
+        <span>Video file</span>
+        <input type="file" name="video" accept="video/*">
+      </label>
+
+      <label class="field">
+        <span>or a link (needs yt-dlp; YouTube often blocks server downloads)</span>
+        <input type="url" name="url" placeholder="https://youtu.be/..." inputmode="url">
+      </label>
+
+      <label class="field">
+        <span>How many clips</span>
+        <select name="clips">
+          {% for n in range(1, max_clips + 1) %}
+          <option value="{{ n }}" {% if n == default_clips %}selected{% endif %}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Caption style</span>
+        <select name="style">
+          {% for style in styles %}
+          <option value="{{ style.id }}" {% if style.id == default_style %}selected{% endif %}>{{ style.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Fill the 9:16 frame</span>
+        <select name="mode">
+          <option value="crop">Crop the sides (talking heads)</option>
+          <option value="blur">Blurred background, whole frame</option>
+        </select>
+      </label>
+
+      <button class="primary" type="submit">Make clips</button>
+      <p class="note">Each clip is {{ min_seconds }} to {{ max_seconds }} seconds. Processing runs on the machine hosting this page.</p>
+    </form>
+
+    <section class="card muted">
+      <h2>Before you upload</h2>
+      <p>Only clip videos you own or have the right to reuse. Downloading someone else's YouTube video breaks YouTube's rules and copyright law, and this tool does not check that for you.</p>
+      <p><a href="/help">Read the full notes</a></p>
+    </section>
+
+    {% if jobs %}
+    <section class="card">
+      <h2>Recent jobs</h2>
+      <ul class="jobs">
+        {% for job in jobs %}
+        <li>
+          <a href="/jobs/{{ job.id }}">{{ job.source_name or job.source_ref or job.id }}</a>
+          <span class="tag">{{ job.status }}{% if job.status == 'running' %} {{ job.progress }}%{% endif %}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+</body>
+</html>
