@@ -13,6 +13,7 @@ from .captions import write_ass
 from .config import Settings
 from .ingest import IngestError, download_url, save_upload
 from .media import MediaError, grab_frame, probe
+from .reframe import ReframeUnavailable, plan_face_crop
 from .render import render_clip
 from .transcribe import TranscriptionError, release_model, transcribe
 
@@ -98,10 +99,22 @@ def run_job(job_id: str, settings: Settings, *, upload_path: Path | None = None,
                 height=settings.target_height,
             )
             out_path = clip_dir / f"clip{index + 1:02d}.mp4"
+            mode = job["aspect_mode"]
+            crop_x = None
+            face_samples = 0
+            if mode == "face":
+                try:
+                    plan = plan_face_crop(source, moment.start, moment.end,
+                                          settings.target_width)
+                    crop_x = plan["expression"]
+                    face_samples = plan["samples"]
+                except ReframeUnavailable as exc:
+                    print(f"face tracking unavailable ({exc}); centre crop instead")
+                    mode = "crop"
             result = render_clip(
                 source, out_path,
                 start=moment.start, end=moment.end,
-                ass_path=ass_path, mode=job["aspect_mode"],
+                ass_path=ass_path, mode=mode, crop_x=crop_x,
                 width=settings.target_width, height=settings.target_height,
                 fps=settings.fps, crf=settings.crf, preset=settings.preset,
                 source_info=info,
@@ -121,6 +134,8 @@ def run_job(job_id: str, settings: Settings, *, upload_path: Path | None = None,
                 "duration": round(moment.end - moment.start, 2),
                 "title": moment.title,
                 "score": moment.score,
+                "reframe": mode,
+                "face_samples": face_samples,
                 "path": str(out_path),
                 "bytes": result["bytes"],
             })

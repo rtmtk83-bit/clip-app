@@ -9,17 +9,19 @@ Upload a 40 minute video on your phone, wait, and get back three to eleven 20-60
 - **Upload or link.** A local file upload, or a URL fetched with yt-dlp.
 - **Transcription.** faster-whisper with word-level timestamps, language detected automatically (English and Hindi both tested).
 - **Moment picking.** Every sentence-aligned window of 20-60 seconds is scored for speech density, opening hook, sentence completeness, length and internal silence. The best non-overlapping windows are kept.
-- **Vertical render.** Centre crop to 1080x1920 (or blurred background with the whole frame), 30 fps, H.264, loudness normalised to -16 LUFS.
-- **Captions.** ASS subtitles with a word-by-word karaoke highlight, four styles, Devanagari shaping verified.
+- **Vertical render.** 1080x1920 at 30 fps, H.264, loudness normalised to -16 LUFS, in one ffmpeg pass.
+- **Reframe.** Three modes: follow the face (OpenCV face detection, smoothed pan), centre crop, or blurred background with the whole frame.
+- **Captions.** Sixteen styles, driven by data, with a word-by-word karaoke fill, a one-word pop mode and a solid block mode. Devanagari shaping verified.
 - **Phone UI.** Upload form, live progress page, inline video preview, download links. Optional HTTP basic password.
 - **CLI.** The same pipeline without the web server.
 
 ## What is not built yet
 
 - No accounts or per-user separation. One password, one library, one person.
-- No paid plans, clip limits, caption packs 3-16, or meme sounds. Those exist as a product idea, not as code.
-- No face tracking in the reframe. It is a centre crop or a blurred background.
-- No subtitle editor. Captions are generated, not editable in the UI.
+- No paid plans, clip limits, caption packs or payments. The paid pack label is a label.
+- No meme sounds. Those audio files have to come from Tk; the build has never had them.
+- No caption editor. Captions are generated, not editable in the UI.
+- Face following tracks one face, the largest one. No speaker switching.
 - No job queue that survives a restart; a job running when the server dies is marked failed.
 - No GPU path. CPU only by default.
 - No object storage. Clips live on local disk under `data/`.
@@ -29,6 +31,7 @@ Upload a 40 minute video on your phone, wait, and get back three to eleven 20-60
 - Python 3.10 or newer.
 - ffmpeg built with libass (the standard Ubuntu/macOS builds have it).
 - Fonts: DejaVu Sans for Latin, Noto Sans Devanagari for Hindi. On Ubuntu: `sudo apt install ffmpeg fonts-dejavu-core fonts-noto-core`.
+- OpenCV (`opencv-python-headless`) for face-following. Without it the app falls back to a centre crop and says so.
 - About 2 GB of RAM for the `small` model plus a 1080p encode, and one CPU core per job.
 
 ## Install
@@ -86,14 +89,26 @@ ingest -> probe -> transcribe -> pick moments -> render -> serve
 
 ## Caption styles
 
-| id | look |
-| --- | --- |
-| `white_green` | uppercase white, green word-by-word fill |
-| `white_yellow` | uppercase white, yellow word-by-word fill |
-| `box_white` | white text on a box, no uppercase |
-| `clean_white` | plain white with outline, no uppercase |
+A style is a dict in `app/styles.py`, not separate code: font, size, fill, base colour, outline, shadow, position, casing, words per line, and the highlight mode. Add one to `STYLES` and it appears in the web form and the CLI.
 
-Styles live in `app/captions.py`. Add one by adding an entry to `STYLES`.
+Three modes:
+
+- `karaoke`: a line of words, each filling with the highlight colour as it is spoken.
+- `pop`: one word at a time, optionally with a small scale pop.
+- `box`: one or two words on a solid block.
+
+| id | mode | tier |
+| --- | --- | --- |
+| `white_green` | karaoke | free |
+| `white_yellow` | karaoke | free |
+| `pop_green` | pop | paid pack |
+| `box_yellow` | box | paid pack |
+| `box_white` | box | paid pack |
+| `neon_cyan`, `hot_pink`, `sunset_orange`, `red_alert` | karaoke | paid pack |
+| `clean_white`, `minimal_grey`, `broadcast`, `deep_shadow`, `punch_centre` | karaoke | paid pack |
+| `hindi_clean`, `hindi_green` | karaoke, Devanagari font | paid pack |
+
+The tier is a label for the UI only. Nothing in the renderer checks it, because plans and payments are not built.
 
 ## Configuration
 

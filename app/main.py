@@ -81,8 +81,8 @@ async def create_job(request: Request, video: UploadFile | None = None,
                      style: str = Form(DEFAULT_STYLE), mode: str = Form("crop"),
                      _: None = Depends(require_auth)):
     clips = max(1, min(int(clips), settings.max_clips))
-    if mode not in {"crop", "blur"}:
-        mode = "crop"
+    if mode not in {"face", "crop", "blur"}:
+        mode = "face"
     if style not in {item["id"] for item in list_styles()}:
         style = DEFAULT_STYLE
 

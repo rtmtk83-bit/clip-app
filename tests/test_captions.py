@@ -56,4 +56,4 @@ def test_braces_are_escaped():
 def test_styles_list_is_not_empty():
     styles = list_styles()
     assert styles
-    assert all("id" in style and "label" in style for style in styles)
+    assert all("id" in style and "name" in style for style in styles)

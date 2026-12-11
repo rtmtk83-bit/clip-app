@@ -39,7 +39,7 @@
         <span>Caption style</span>
         <select name="style">
           {% for style in styles %}
-          <option value="{{ style.id }}" {% if style.id == default_style %}selected{% endif %}>{{ style.label }}</option>
+          <option value="{{ style.id }}" {% if style.id == default_style %}selected{% endif %}>{{ style.name }}{% if style.tier == 'free' %} (free){% else %} (paid pack){% endif %}</option>
           {% endfor %}
         </select>
       </label>
@@ -47,7 +47,8 @@
       <label class="field">
         <span>Fill the 9:16 frame</span>
         <select name="mode">
-          <option value="crop">Crop the sides (talking heads)</option>
+          <option value="face" selected>Follow the face (talking heads)</option>
+          <option value="crop">Centre crop</option>
           <option value="blur">Blurred background, whole frame</option>
         </select>
       </label>
@@ -60,6 +61,18 @@
       <h2>Before you upload</h2>
       <p>Only clip videos you own or have the right to reuse. Downloading someone else's YouTube video breaks YouTube's rules and copyright law, and this tool does not check that for you.</p>
       <p><a href="/help">Read the full notes</a></p>
+    </section>
+
+    <section class="card muted">
+      <h2>Not built yet</h2>
+      <ul class="plain">
+        <li>No accounts. One optional password, one library, one person.</li>
+        <li>No plans, limits or payments. The styles marked paid pack are just labels today.</li>
+        <li>No meme sounds. Those files have to come from Tk first.</li>
+        <li>No caption editor. Captions are generated, not editable.</li>
+        <li>No face tracking on more than one person, and no speaker switching.</li>
+        <li>Jobs do not survive a server restart.</li>
+      </ul>
     </section>
 
     {% if jobs %}

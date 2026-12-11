@@ -76,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     clip.add_argument("--url", help="link to a video (needs yt-dlp)")
     clip.add_argument("--clips", type=int, default=3, help="how many clips to make (default 3)")
     clip.add_argument("--style", default="white_green", help="caption style id (see README)")
-    clip.add_argument("--mode", default="crop", choices=["crop", "blur"], help="how to fill the 9:16 frame")
+    clip.add_argument("--mode", default="face", choices=["face", "crop", "blur"], help="face, crop or blur")
     clip.set_defaults(func=_cmd_clip)
 
     args = parser.parse_args(argv)
