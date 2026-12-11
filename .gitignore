@@ -10,3 +10,4 @@ data/
 *.json.tmp
 .env
 .DS_Store
+test_assets/
